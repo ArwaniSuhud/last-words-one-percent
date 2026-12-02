@@ -6,7 +6,8 @@ Writes a phone battery's last words at 1% to
 The sentence is a fixed, hand-written line: deterministic, no network,
 no randomness, no clock. It is validated against the competition gate
 before it is written: UTF-8 text, 1-200 characters, a single line, no
-leading or trailing whitespace.
+leading or trailing whitespace, and no control characters (a stray
+control character could garble how a judge reads the entry).
 """
 
 import os
@@ -34,6 +35,8 @@ def validate(text: str) -> None:
         raise ValueError("entry has leading or trailing whitespace")
     if "\n" in text or "\r" in text:
         raise ValueError("entry must be a single line")
+    if any(ord(ch) < 32 and ch not in "\n\r\t" for ch in text):
+        raise ValueError("entry contains control characters")
     if len(text) > MAX_CHARS:
         raise ValueError(
             f"entry is {len(text)} characters, over the {MAX_CHARS} limit"
